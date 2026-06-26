@@ -17,7 +17,7 @@ VAR
 	tcMessage    : I_TcMessage;
 	fbFormat       : FB_FormatString;
     sQueryTemplate : STRING(255) := 'UPDATE factory.customer SET name = $'%s$', address = $'%s$' WHERE id = %d';
-    sFinalCmd      : STRING(255); // This is what you will hand to fbSqlCommand
+    sFinalCmd      : STRING(255); 
     bFormatError   : BOOL;
 	fbSqlDatabase : FB_SQLDatabaseEvt(sNetID := '', tTimeout := T#5S);
     fbSqlCommand  : FB_SQLCommandEvt(sNetID := '', tTimeout := T#5S);
@@ -29,7 +29,7 @@ END_VAR
       <ST><![CDATA[rTrigExecute(CLK := bExecute);
 
 CASE nState OF
-    0: // IDLE
+    0: 
         bDone := FALSE;
         bError := FALSE;
         IF rTrigExecute.Q THEN
@@ -59,17 +59,17 @@ CASE nState OF
 	25:
 	fbFormat(
         sFormat := sQueryTemplate,
-        arg1    := F_STRING(GVL.formCustomer.name),     // Replaces the first %s
-        arg2    := F_STRING(GVL.formCustomer.address),  // Replaces the second %s
-        arg3    := F_DINT(GVL.formCustomer.id),         // Replaces the %d
+        arg1    := F_STRING(GVL.formCustomer.name),     
+        arg2    := F_STRING(GVL.formCustomer.address),  
+        arg3    := F_DINT(GVL.formCustomer.id),         
         bError  => bFormatError,
-        sOut    => sFinalCmd                                // Your finished SQL query!
+        sOut    => sFinalCmd                              
     );
     
     IF NOT bFormatError THEN
-        nState := 30; // Move to the Execution state
+        nState := 30;
     ELSE
-        nState := 99; // Handle formatting error
+        nState := 99; 
     END_IF
 	
 	

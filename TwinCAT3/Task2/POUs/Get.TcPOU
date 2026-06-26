@@ -3,7 +3,7 @@
   <POU Name="Get" Id="{47031e80-47b6-4a62-a4ac-b2dd67a5950b}" SpecialFunc="None">
     <Declaration><![CDATA[FUNCTION_BLOCK PUBLIC Get
 VAR_INPUT
-    bExecute : BOOL; // Trigger to start fetching
+    bExecute : BOOL; 
 END_VAR
 VAR_OUTPUT
     bBusy    : BOOL;
@@ -78,20 +78,20 @@ CASE nState OF
             IF fbSqlResult.bError THEN
                 nState := 99; 
             ELSE
-                nState := 45; 
+                nState := 50; 
             END_IF
         END_IF
 		
-	45:
-	GVL.nCustomerCount := 0;
-    FOR i := 1 TO 100 DO
-        IF GVL.aCustomers[i].id <> 0 THEN
-            GVL.nCustomerCount := GVL.nCustomerCount + 1;
-        ELSE
-            EXIT;  
-        END_IF
-    END_FOR
-    nState := 50;
+// 	45:
+// 	GVL.nCustomerCount := 0;
+//     FOR i := 1 TO 100 DO
+//         IF GVL.aCustomers[i].id <> 0 THEN
+//             GVL.nCustomerCount := GVL.nCustomerCount + 1;
+//         ELSE
+//             EXIT;  
+//         END_IF
+//     END_FOR
+//     nState := 50;
         
     50: 
         IF fbSqlDatabase.bConnected THEN

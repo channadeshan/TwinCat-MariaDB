@@ -189,9 +189,9 @@
                   "objectType": "StaticValue",
                   "valueType": "tchmi:server#/definitions/ADS-PLC1.ST_Customer",
                   "value": {
-                    "address": "\"\"",
+                    "address": "",
                     "id": 0,
-                    "name": "\"\""
+                    "name": ""
                   }
                 },
                 "asyncWait": true

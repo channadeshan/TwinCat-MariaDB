@@ -10,7 +10,7 @@ VAR_GLOBAL
     bFormIsInsertMode: BOOL;
 	
 	sValidationMsg : STRING(255) := '';   
-	nCustomerCount : UDINT := 0;	
+// 	nCustomerCount : UDINT := 0;	
 	
 	bTriggerFetch      : BOOL;
     bTriggerInsert   : BOOL;

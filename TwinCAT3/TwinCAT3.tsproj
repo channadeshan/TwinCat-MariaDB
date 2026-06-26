@@ -15,7 +15,7 @@
 		</System>
 		<Plc>
 			<Project GUID="{C795C2D7-1A01-4FB0-BA23-D550623E1C13}" Name="Task2" PrjFilePath="Task2\Task2.plcproj" TmcFilePath="Task2\Task2.tmc" ReloadTmc="true" AmsPort="851" FileArchiveSettings="#x000e" SymbolicMapping="true">
-				<Instance Id="#x08502000" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{E7BBEF52-2166-710F-4A85-E83B3733419D}" TmcPath="Task2\Task2.tmc">
+				<Instance Id="#x08502000" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcHash="{DA91B9FC-3743-4375-EEE8-5DE5C9F4560B}" TmcPath="Task2\Task2.tmc">
 					<Name>Task2 Instance</Name>
 					<CLSID ClassFactory="TcPlc30">{08500001-0000-0000-F000-000000000064}</CLSID>
 					<Contexts>

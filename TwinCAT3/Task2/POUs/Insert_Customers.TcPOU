@@ -16,7 +16,7 @@ VAR
 	nState : UDINT := 0;
 	tcMessage    : I_TcMessage;
 	sCmd : STRING(500);
-	sQuote   : STRING := '$'';  (* single quote character *)
+	sQuote   : STRING := '$'';  
     sComma   : STRING := ', ';
 	fbSqlDatabase : FB_SQLDatabaseEvt(sNetID := '', tTimeout := T#5S);
     fbSqlCommand  : FB_SQLCommandEvt(sNetID := '', tTimeout := T#5S);
@@ -28,7 +28,7 @@ END_VAR
       <ST><![CDATA[rTrigExecute(CLK := bExecute);
 
 CASE nState OF
-    0: // IDLE
+    0: 
         bDone := FALSE;
         bError := FALSE;
         IF rTrigExecute.Q THEN
