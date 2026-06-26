@@ -1,0 +1,109 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="Insert_Customers" Id="{cd95bde8-6352-4654-8797-43373670c898}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK Insert_Customers
+VAR_INPUT
+	bExecute : BOOL;
+	nDBINT: UDINT;
+	newCustomer: ST_Customer;
+END_VAR
+VAR_OUTPUT
+	bBusy    : BOOL;
+    bDone    : BOOL;
+    bError   : BOOL;
+END_VAR
+VAR
+	nState : UDINT := 0;
+	tcMessage    : I_TcMessage;
+	sCmd : STRING(500);
+	sQuote   : STRING := '$'';  (* single quote character *)
+    sComma   : STRING := ', ';
+	fbSqlDatabase : FB_SQLDatabaseEvt(sNetID := '', tTimeout := T#5S);
+    fbSqlCommand  : FB_SQLCommandEvt(sNetID := '', tTimeout := T#5S);
+    fbSqlResult   : FB_SQLResultEvt(sNetID := '', tTimeout := T#5S);
+	rTrigExecute  : R_TRIG;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[rTrigExecute(CLK := bExecute);
+
+CASE nState OF
+    0: // IDLE
+        bDone := FALSE;
+        bError := FALSE;
+        IF rTrigExecute.Q THEN
+            bBusy := TRUE;
+            nState := 10;
+        END_IF
+	10:
+	IF fbSqlDatabase.Connect(nDBINT) THEN
+		IF fbSqlDatabase.bError THEN
+			nState := 99; 
+		ELSE
+			nState := 20; 
+		END_IF
+	END_IF
+	
+	20:
+	IF NOT fbSqlDatabase.bConnected THEN   
+        nState := 99;
+	ELSIF fbSqlDatabase.CreateCmd(ADR(fbSqlCommand)) THEN
+		IF fbSqlDatabase.bError THEN
+			nState := 99; 
+		ELSE
+			nState := 30; 
+		END_IF
+	END_IF
+	
+	30:
+	sCmd := 'INSERT INTO customer (name, address) VALUES (';
+	sCmd := CONCAT(sCmd, sQuote);
+	sCmd := CONCAT(sCmd, newCustomer.name);
+	sCmd := CONCAT(sCmd, sQuote);
+	sCmd := CONCAT(sCmd, sComma);
+	sCmd := CONCAT(sCmd, sQuote);
+	sCmd := CONCAT(sCmd, newCustomer.address);
+	sCmd := CONCAT(sCmd, sQuote);
+	sCmd := CONCAT(sCmd, ')');
+	IF NOT fbSqlDatabase.bConnected THEN   
+        nState := 99;
+	ELSIF fbSqlCommand.Execute(ADR(sCmd), SIZEOF(sCmd)) THEN
+    IF fbSqlCommand.bError THEN
+        tcMessage := fbSqlCommand.ipTcResult;
+        nState := 99; 
+    ELSE
+        nState := 50; 
+    END_IF
+	END_IF
+	
+	50:
+		IF fbSqlDatabase.bConnected THEN
+			IF fbSqlDatabase.Disconnect() THEN
+				bBusy := FALSE;
+                bDone := TRUE;
+				nState := 0;
+			END_IF
+    	ELSE
+        	bBusy := FALSE;
+            bDone := TRUE;
+            nState := 0;
+    	END_IF
+		
+	
+	99: 
+       IF fbSqlDatabase.bConnected THEN
+			IF fbSqlDatabase.Disconnect() THEN
+				bBusy := FALSE;
+                bError := TRUE;
+                nState := 0;
+			END_IF
+    	ELSE
+        	bBusy := FALSE;
+            bError := TRUE;
+            nState := 0;
+    	END_IF 
+
+END_CASE]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

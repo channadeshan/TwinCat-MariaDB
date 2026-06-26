@@ -1,0 +1,159 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="MAIN" Id="{f4cb3384-c798-4c26-828a-b2843a3a63fd}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM MAIN
+VAR
+	fbSqlDatabase : FB_SQLDatabaseEvt(sNetID := '', tTimeout := T#5S);
+    fbSqlCommand  : FB_SQLCommandEvt(sNetID := '', tTimeout := T#5S);
+    fbSqlResult   : FB_SQLResultEvt(sNetID := '', tTimeout := T#5S); 
+    
+	nSelectedID   : DINT; // Holds the ID of the clicked row
+	
+    bDeleteData   : BOOL; // Trigger to delete the selected ID
+    bUpdateData   : BOOL; // Trigger to update the selected ID
+	bFetchData     : BOOL;
+    bInsertData    : BOOL;
+	
+	stBufferCustomer : ST_Customer;
+    aCustomers    : ARRAY[1..100] OF ST_Customer;
+    
+	nDBID         : UDINT := 1; 
+    nState        : INT := 0; 
+
+    sSelectQuery  : STRING(255) := 'SELECT id, name, address FROM customer';
+    sDynamicQuery : STRING(255); // Will hold our dynamically built queries
+	fbFormat      : FB_FormatString;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[IF fbSqlDatabase.bError OR fbSqlCommand.bError OR fbSqlResult.bError THEN
+    nState := 999; 
+END_IF
+
+
+CASE nState OF
+ 0: // --- IDLE STATE ---
+        IF bFetchData THEN
+            bFetchData := FALSE;
+            nState := 10; // Read sequence
+            
+        ELSIF bInsertData THEN
+            bInsertData := FALSE;
+            // Build dynamic INSERT query
+            fbFormat(
+                sFormat := 'INSERT INTO customer (name, address) VALUES ($'%s$', $'%s$')',
+                arg1    := F_STRING(stBufferCustomer.name),
+                arg2    := F_STRING(stBufferCustomer.address),
+                sOut    => sDynamicQuery
+            );
+            nState := 30; // Insert sequence
+            
+        ELSIF bUpdateData THEN
+            bUpdateData := FALSE;
+            // Build dynamic UPDATE query
+            fbFormat(
+                sFormat := 'UPDATE customer SET name=$'%s$', address=$'%s$' WHERE id=%d',
+                arg1    := F_STRING(stBufferCustomer.name),
+                arg2    := F_STRING(stBufferCustomer.address),
+                arg3    := F_DINT(nSelectedID),
+                sOut    => sDynamicQuery
+            );
+            nState := 40; // Update sequence
+            
+        ELSIF bDeleteData THEN
+            bDeleteData := FALSE;
+            // Build dynamic DELETE query
+            fbFormat(
+                sFormat := 'DELETE FROM customer WHERE id=%d',
+                arg1    := F_DINT(nSelectedID),
+                sOut    => sDynamicQuery
+            );
+            nState := 50; // Delete sequence
+        END_IF
+		// ==========================================
+    //            READ SEQUENCE
+    // ==========================================
+    10: // Connect and Execute SELECT command
+        IF fbSqlDatabase.Connect(hDBID := nDBID) THEN
+            fbSqlDatabase.CreateCmd(pSqlCommand := ADR(fbSqlCommand));
+            
+            IF fbSqlCommand.ExecuteDataReturn(
+                pSQLCmd      := ADR(sSelectQuery),
+                cbSQLCmd     := SIZEOF(sSelectQuery),
+                pSQLDBResult := ADR(fbSqlResult)) THEN
+                
+                nState := 20; 
+            END_IF
+        END_IF
+
+    20: // Read returned data into array
+        IF fbSqlResult.Read(
+            nStartIndex  := 0,
+            nRecordCount := 100,
+            pData        := ADR(aCustomers),
+            cbData       := SIZEOF(aCustomers)) THEN
+
+            fbSqlDatabase.Disconnect(); 
+            nState := 0;                
+        END_IF
+ // ==========================================
+    //            WRITE SEQUENCE (INSERT)
+    // ==========================================
+    30: 
+        IF fbSqlDatabase.Connect(hDBID := nDBID) THEN
+            fbSqlDatabase.CreateCmd(pSqlCommand := ADR(fbSqlCommand));
+            
+            IF fbSqlCommand.Execute(
+                pSQLCmd  := ADR(sDynamicQuery),
+                cbSQLCmd := SIZEOF(sDynamicQuery)) THEN
+
+                fbSqlDatabase.Disconnect(); 
+                nState := 10; // Auto-route to READ to refresh the datagrid       
+            END_IF
+        END_IF
+
+    // ==========================================
+    //            UPDATE SEQUENCE
+    // ==========================================
+    40: 
+        IF fbSqlDatabase.Connect(hDBID := nDBID) THEN
+            fbSqlDatabase.CreateCmd(pSqlCommand := ADR(fbSqlCommand));
+            
+            IF fbSqlCommand.Execute(
+                pSQLCmd  := ADR(sDynamicQuery),
+                cbSQLCmd := SIZEOF(sDynamicQuery)) THEN
+
+                fbSqlDatabase.Disconnect(); 
+                nState := 10; // Auto-route to READ to refresh the datagrid           
+            END_IF
+        END_IF
+
+    // ==========================================
+    //            DELETE SEQUENCE
+    // ==========================================
+    50: 
+        IF fbSqlDatabase.Connect(hDBID := nDBID) THEN
+            fbSqlDatabase.CreateCmd(pSqlCommand := ADR(fbSqlCommand));
+            
+            IF fbSqlCommand.Execute(
+                pSQLCmd  := ADR(sDynamicQuery),
+                cbSQLCmd := SIZEOF(sDynamicQuery)) THEN
+
+                fbSqlDatabase.Disconnect(); 
+                nState := 10; // Auto-route to READ to refresh the datagrid             
+            END_IF
+        END_IF
+
+    // ==========================================
+    //            ERROR HANDLING
+    // ==========================================
+    999: 
+        fbSqlDatabase.Disconnect();
+        nState := 0;
+
+
+END_CASE
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

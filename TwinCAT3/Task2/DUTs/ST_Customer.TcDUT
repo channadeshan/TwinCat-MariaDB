@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <DUT Name="ST_Customer" Id="{82ac4865-a0de-4f19-ac20-3201992384af}">
+    <Declaration><![CDATA[TYPE ST_Customer :
+STRUCT
+	id : DINT;
+	name : T_MaxString;
+	address : T_MaxString;
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

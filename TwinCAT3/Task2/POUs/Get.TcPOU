@@ -1,0 +1,124 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="Get" Id="{47031e80-47b6-4a62-a4ac-b2dd67a5950b}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK PUBLIC Get
+VAR_INPUT
+    bExecute : BOOL; // Trigger to start fetching
+END_VAR
+VAR_OUTPUT
+    bBusy    : BOOL;
+    bDone    : BOOL;
+    bError   : BOOL;
+END_VAR
+VAR
+    fbSqlDatabase : FB_SQLDatabaseEvt(sNetID := '', tTimeout := T#5S);
+    fbSqlCommand  : FB_SQLCommandEvt(sNetID := '', tTimeout := T#5S);
+    fbSqlResult   : FB_SQLResultEvt(sNetID := '', tTimeout := T#5S);
+    
+    nDBID         : UDINT := 1;
+    nState        : INT := 0;
+    rTrigExecute  : R_TRIG; 
+	i : UDINT;
+    
+    sCmd : STRING := 'SELECT id, name, address FROM factory.customer';
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[rTrigExecute(CLK := bExecute);
+
+CASE nState OF
+    0: 
+        bDone := FALSE;
+        bError := FALSE;
+        IF rTrigExecute.Q THEN
+            bBusy := TRUE;
+            nState := 10;
+        END_IF
+        
+    10: 
+        IF fbSqlDatabase.Connect(nDBID) THEN
+            IF fbSqlDatabase.bError THEN
+                nState := 99; 
+            ELSE
+                nState := 20; 
+            END_IF
+        END_IF
+        
+    20:
+        IF NOT fbSqlDatabase.bConnected THEN   
+            nState := 99;
+        ELSIF fbSqlDatabase.CreateCmd(ADR(fbSqlCommand)) THEN
+            IF fbSqlCommand.bError THEN
+                nState := 99; 
+            ELSE
+                nState := 30; 
+            END_IF
+        END_IF
+        
+    30: 
+        IF NOT fbSqlDatabase.bConnected THEN   
+            nState := 99;
+        ELSIF fbSqlCommand.ExecuteDataReturn(ADR(sCmd), SIZEOF(sCmd), ADR(fbSqlResult)) THEN
+            IF fbSqlCommand.bError THEN
+                nState := 99; 
+            ELSE
+                nState := 40; 
+            END_IF
+        END_IF
+        
+    40: 
+        IF NOT fbSqlDatabase.bConnected THEN   
+            nState := 99;
+        ELSIF fbSqlResult.Read(
+            nStartIndex  := 0,
+            nRecordCount := 100,
+            pData        := ADR(GVL.aCustomers),
+            cbData       := SIZEOF(GVL.aCustomers), 
+            FALSE, TRUE) THEN
+            
+            IF fbSqlResult.bError THEN
+                nState := 99; 
+            ELSE
+                nState := 45; 
+            END_IF
+        END_IF
+		
+	45:
+	GVL.nCustomerCount := 0;
+    FOR i := 1 TO 100 DO
+        IF GVL.aCustomers[i].id <> 0 THEN
+            GVL.nCustomerCount := GVL.nCustomerCount + 1;
+        ELSE
+            EXIT;  
+        END_IF
+    END_FOR
+    nState := 50;
+        
+    50: 
+        IF fbSqlDatabase.bConnected THEN
+            IF fbSqlDatabase.Disconnect() THEN
+                bBusy := FALSE;
+                bDone := TRUE;
+                nState := 0;
+            END_IF
+        ELSE
+            bBusy := FALSE;
+            bDone := TRUE;
+            nState := 0;
+        END_IF
+        
+    99: 
+        IF fbSqlDatabase.bConnected THEN
+            IF fbSqlDatabase.Disconnect() THEN
+                bBusy := FALSE;
+                bError := TRUE;
+                nState := 0;
+            END_IF
+        ELSE
+            bBusy := FALSE;
+            bError := TRUE;
+            nState := 0;
+        END_IF 
+END_CASE]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<Database>
+  <ID>2</ID>
+  <Name>DB</Name>
+  <ServerName />
+  <DatabaseName />
+  <TableName />
+  <Authentication>False</Authentication>
+  <UserID />
+  <Password />
+  <Driver />
+  <Provider />
+  <Port>0</Port>
+  <Protocol />
+  <Scheme />
+  <Sequence />
+  <SystemDB />
+  <FireBird_ClientDLLPath />
+  <OLDASCIIFormat>False</OLDASCIIFormat>
+  <ASCIISeparator />
+  <DBValueType>NONE</DBValueType>
+  <DBType>Database_Odbc</DBType>
+  <OdbcSubType>Unknown</OdbcSubType>
+  <DriverType>Unknown</DriverType>
+  <Temporary>False</Temporary>
+  <Disabled>False</Disabled>
+  <Description />
+  <FailOverDBID>0</FailOverDBID>
+  <AdditionalParameter>
+    <Parameter Name="Driver" Value="{MariaDB ODBC 3.2 Driver}" Type="standard" />
+    <Parameter Name="Uid" Value="tcuser" Type="standard" />
+    <Parameter Name="Pwd" Value="root" Type="password" />
+    <Parameter Name="Server" Value="127.0.0.1" Type="standard" />
+    <Parameter Name="Database" Value="factory_data" Type="standard" />
+    <Parameter Name="Port" Value="3308" Type="standard" />
+  </AdditionalParameter>
+  <AuthenticationMechanism>None</AuthenticationMechanism>
+  <SslCa />
+  <SslCertificateFilePath />
+  <SslCertificatePassword />
+  <Token />
+  <ConnectionStringType />
+  <Encrypt>True</Encrypt>
+  <TrustServerCertificate>True</TrustServerCertificate>
+</Database>

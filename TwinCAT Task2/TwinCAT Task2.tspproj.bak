@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<TcSmProject xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.beckhoff.com/schemas/2012/07/TcSmProject" TcSmVersion="1.0" TcVersion="3.1.4026.23">
+	<Project ProjectGUID="{462E0EE7-5A26-49F1-BC25-0CC8DF2D0644}" Target64Bit="true" ShowHideConfigurations="#x6">
+		<Plc>
+			<Project GUID="{186C0EDF-A69C-4099-B170-3E96BFCA715B}" Name="Task2" PrjFilePath="Task2\Task2.plcproj" TmcFilePath="Task2\Task2.tmc" ReloadTmc="true" AmsPort="851" FileArchiveSettings="#x000e"/>
+		</Plc>
+	</Project>
+</TcSmProject>

@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<Database>
+  <ID>1</ID>
+  <Name>DB</Name>
+  <ServerName>localhost</ServerName>
+  <DatabaseName>factory</DatabaseName>
+  <TableName />
+  <Authentication>True</Authentication>
+  <UserID>root</UserID>
+  <Password>H3yTPLxCGNY=</Password>
+  <Driver />
+  <Provider />
+  <Port>3307</Port>
+  <Protocol />
+  <Scheme />
+  <Sequence />
+  <SystemDB />
+  <FireBird_ClientDLLPath />
+  <OLDASCIIFormat>False</OLDASCIIFormat>
+  <ASCIISeparator />
+  <DBValueType>NONE</DBValueType>
+  <DBType>NET_MySQL</DBType>
+  <OdbcSubType>Unknown</OdbcSubType>
+  <DriverType>Unknown</DriverType>
+  <Temporary>False</Temporary>
+  <Disabled>False</Disabled>
+  <Description />
+  <FailOverDBID>0</FailOverDBID>
+  <AdditionalParameter />
+  <AuthenticationMechanism>None</AuthenticationMechanism>
+  <SslCa />
+  <SslCertificateFilePath />
+  <SslCertificatePassword />
+  <Token />
+  <ConnectionStringType />
+  <Encrypt>True</Encrypt>
+  <TrustServerCertificate>True</TrustServerCertificate>
+</Database>

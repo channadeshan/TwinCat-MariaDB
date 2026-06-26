@@ -1,0 +1,54 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="MAIN" Id="{5847ea15-aef4-4dc4-9583-cbb24e2bb0b5}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM MAIN
+VAR
+	nDBID         : UDINT := 1;
+	bufferUpCustomer : ST_Customer;
+	
+    nState        : INT := 0;
+	
+ 	fbFetch : Get;
+	bFirstCycle : BOOL := TRUE;
+	fbInsert: Insert_Customers;
+	fbUpdate: Update_Customers;
+	fbDelete: Delete_Customer;
+	
+	refresh : BOOL;
+	rTrigDone  : R_TRIG;
+	
+	sCmd : STRING := 'SELECT id, name, address FROM factory.customer';
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[
+	fbFetch(bExecute := GVL.bTriggerFetch);
+	fbInsert(
+			bExecute     := GVL.bTriggerInsert,
+			nDBINT := nDBID,
+			newCustomer := GVL.formCustomer 
+	);
+	fbUpdate(
+			bExecute := GVL.bTriggerUpdate,
+			nDBINT := nDBID,
+	);
+	fbDelete(
+			bExecute := GVL.bTriggerDelete,
+			nDBINT := nDBID,
+	);
+	
+	refresh := fbFetch.bDone OR fbInsert.bDone OR fbUpdate.bDone OR fbDelete.bDone;
+	rTrigDone(CLK := refresh);
+	
+	IF rTrigDone.Q THEN
+            fbFetch(bExecute := TRUE);
+        END_IF
+	
+IF fbFetch.bBusy OR fbInsert.bBusy OR fbUpdate.bBusy THEN
+    GVL.bTriggerFetch := FALSE;
+	GVL.bTriggerInsert := FALSE;
+	GVL.bTriggerUpdate := FALSE; 
+	GVL.bTriggerDelete := FALSE;
+END_IF]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>
